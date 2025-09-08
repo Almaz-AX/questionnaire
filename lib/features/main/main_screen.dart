@@ -49,10 +49,9 @@ class MainScreen extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 250),
       child: NavigationRail(
         elevation: 5,
-        //extended: true,
+        extended: true,
         selectedIndex: selectedIndex,
         onDestinationSelected: (index) => _onDestinationSelected(index, context),
-        labelType: NavigationRailLabelType.all,
         destinations: const [
           NavigationRailDestination(
             icon: Icon(Icons.question_answer),
