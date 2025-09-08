@@ -1,0 +1,5 @@
+include: package:flutter_lints/flutter.yaml
+exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.gr.dart"

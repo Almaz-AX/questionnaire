@@ -1,0 +1,104 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:questionnaire/features/detail/bloc/detail_bloc.dart';
+import 'package:questionnaire/features/detail/detail_screen/widgets/answer_widget.dart';
+import 'package:questionnaire/features/detail/detail_screen/widgets/form_answer.dart';
+import 'package:questionnaire/features/detail/detail_screen/widgets/question_content.dart';
+
+import '../../../models/department.dart';
+import '../../../models/question.dart';
+import '../../injection_container.dart';
+
+@RoutePage(deferredLoading: true)
+class DetailScreen extends StatelessWidget implements AutoRouteWrapper {
+  const DetailScreen({super.key, @pathParam required this.questionId});
+  final int questionId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<DetailBloc, DetailState>(
+      builder: (context, state) {
+        switch (state) {
+          case DetailLoading _:
+            return Center(child: CircularProgressIndicator());
+          case DetailFailure _:
+            return Center(child: Text(state.message));
+          case DetailSuccess _:
+            return _ResponsiveLayout(
+              question: state.question,
+              departments: state.departments,
+            );
+          default:
+            return Container();
+        }
+      },
+    );
+  }
+
+  @override
+  Widget wrappedRoute(BuildContext context) {
+    return BlocProvider(
+      create:
+          (context) =>
+              container<DetailBloc>()
+                ..add(DetailQuestionGetEvent(queestionId: questionId)),
+      child: this,
+    );
+  }
+}
+
+class _ResponsiveLayout extends StatelessWidget {
+  final Question question;
+  final List<Department> departments;
+
+  const _ResponsiveLayout({required this.question, required this.departments});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth > 1000) {
+          // Desktop layout
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Left column - Question and answers (scrollable)
+              Expanded(flex: 5, child:ListView(
+                children: [
+                   QuestionContent(question: question),
+                   if (question.answers != null && question.answers!.isNotEmpty)
+                  AnswerWidget(question.answers!),
+                ],
+              )),
+
+              // Right column - Answer form (fixed)
+              SizedBox(width: 16),
+              Expanded(
+                flex: 4,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 16.0),
+                  child: FormAnswer(
+                    questionId: question.id,
+                    departments: departments,
+                  ),
+                ),
+              ),
+            ],
+          );
+        } else {
+          // Mobile layout
+          return ListView(
+            children: [
+              QuestionContent(question: question),
+              if (question.answers != null && question.answers!.isNotEmpty)
+                AnswerWidget(question.answers!),
+              //SizedBox(height: 16),
+              FormAnswer(questionId: question.id, departments: departments),
+            ],
+          );
+        }
+      },
+    );
+  }
+}

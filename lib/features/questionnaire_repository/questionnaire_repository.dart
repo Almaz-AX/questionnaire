@@ -1,0 +1,110 @@
+import 'package:dio/dio.dart';
+import 'package:questionnaire/models/answer_create.dart';
+import 'package:questionnaire/models/question_create.dart';
+import 'package:questionnaire/models/response_questions.dart';
+
+import '../../models/department.dart';
+import '../../models/product.dart';
+import '../../models/question.dart';
+import '../../models/tag.dart';
+import '../../models/user.dart';
+import 'get_questions_params.dart';
+
+abstract interface class QuestionnaireRepository {
+  //question
+  Future<ResponseQuestions> getQuestions({ required GetQuestionsParams params,
+  });
+  Future<int> createQuestion(QuestionCreate params);
+  Future<Question> getQuestion(int qiestionId);
+  Future<List<Department>> getDepartments();
+  Future<List<Tag>> getTags();
+  Future<List<Product>> getProducts();
+  Future<int> createAnswer(AnswerCreate params);
+
+  User currenUser();
+}
+
+class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
+  final Dio client;
+
+  QuestionnaireRepositoryImpl({required this.client});
+
+  @override
+  Future<int> createQuestion(QuestionCreate params) async {
+    final path = '/question';
+    final json = params.toJson();
+    final responseData =
+        (await client.post(path, data: json)).data as Map<String, dynamic>;
+    return responseData['id'] as int;
+  }
+
+  @override
+  Future<ResponseQuestions> getQuestions({
+    GetQuestionsParams params = const GetQuestionsParams(),
+  }) async {
+    final path = '/question/extended/questions';
+    final responseData =
+        (await client.get(path, queryParameters: params.toJson())).data as Map;
+    final responseQuestions = ResponseQuestions.fromJson(responseData as Map<String,dynamic>);
+    return responseQuestions;
+  }
+
+  @override
+  Future<Question> getQuestion(int questionId) async {
+    final path = '/question/extended/$questionId';
+    final responseData = (await client.get(path)).data as Map<String, dynamic>;
+    return Question.fromJson(responseData);
+  }
+
+  //заглушка для меня)
+  @override
+  User currenUser() {
+    return User(
+      firstName: 'Николай',
+      lastName: 'Николаев',
+      middleName: 'Николаевич',
+      username: 'nikolay',
+      email: 'nikolay@gmail.com',
+      isFreeze: false,
+      id: 5,
+      roleId: 42,
+      departmentId: 1,
+      departmentFrom: 'Разработка',
+    );
+  }
+
+  @override
+  Future<List<Department>> getDepartments() async {
+    final path = '/department';
+    final responseData = (await client.get(path)).data as List;
+    final departments =
+        responseData.map((data) => Department.fromJson(data)).toList();
+    return departments;
+  }
+
+  @override
+  Future<List<Tag>> getTags() async {
+    final path = '/tag/tag_list';
+    final responseData = (await client.get(path)).data as List;
+    final tags = responseData.map((data) => Tag.fromJson(data)).toList();
+    return tags;
+  }
+
+  @override
+  Future<List<Product>> getProducts() async {
+    final path = '/product';
+    final responseData = (await client.get(path)).data as List;
+    final products =
+        responseData.map((data) => Product.fromJson(data)).toList();
+    return products;
+  }
+  
+  @override
+  Future<int> createAnswer(AnswerCreate params) async {
+    final path = '/answer';
+    final json = params.toJson();
+    final responseData =
+        (await client.post(path, data: json)).data as Map<String, dynamic>;
+    return responseData['id'] as int;
+  }
+}

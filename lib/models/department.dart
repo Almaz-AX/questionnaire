@@ -1,0 +1,15 @@
+// ignore: depend_on_referenced_packages
+import "package:freezed_annotation/freezed_annotation.dart";
+
+part 'department.freezed.dart';
+part 'department.g.dart';
+
+@freezed
+abstract class Department with _$Department {
+  const factory Department({
+    required final int id,
+    required final String name,
+  }) = _Department;
+
+  factory Department.fromJson(Map<String, Object?> json) => _$DepartmentFromJson(json);
+}
