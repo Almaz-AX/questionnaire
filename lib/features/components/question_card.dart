@@ -1,15 +1,13 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:questionnaire/models/product.dart';
 import 'package:questionnaire/models/question.dart';
 
-import 'package:questionnaire/routes/app_router.gr.dart';
-
 class QuestionCard extends StatelessWidget {
-  const QuestionCard({super.key, required this.question});
+  const QuestionCard({super.key, required this.question, required this.onTap});
   final Question question;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +19,7 @@ class QuestionCard extends StatelessWidget {
       clipBehavior: Clip.hardEdge,
       child: InkWell(
         splashColor: Colors.blue.withAlpha(30),
-        onTap: () => context.pushRoute(DetailRoute(questionId: question.id)),
+        onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(16),
           width: double.infinity,

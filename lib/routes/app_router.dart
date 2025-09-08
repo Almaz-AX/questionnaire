@@ -1,79 +1,149 @@
-import 'package:auto_route/auto_route.dart';
-import 'app_router.gr.dart';
 
-@AutoRouterConfig(replaceInRouteName: 'Screen|Page,Route')
-class AppRouter extends RootStackRouter {
-  @override
-  List<AutoRoute> get routes => [_mainNavigator, _authNavigator];
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:questionnaire/features/all_questions/screens/all_questions_screen.dart';
+import 'package:questionnaire/features/auth/auth_screen/auth_screen.dart';
+import 'package:questionnaire/features/create_question/screens/create_question_screen.dart';
+import 'package:questionnaire/features/departament_questions/screens/departament_questions_screen.dart';
+import 'package:questionnaire/features/detail/detail_screen/detail_screen.dart';
+import 'package:questionnaire/features/main/main_screen.dart';
+import 'package:questionnaire/features/my_questions/screens/my_questions_screen.dart';
 
-  //навигатор для главного экрана
-  final _mainNavigator = AutoRoute(
-    page: MainRoute.page,
-    path: '/main',
-    children: [
-      AutoRoute(
-        //мои вопросы
-        path: 'my-questions',
-        page: MyQuestionRouteWrapper.page,
-        children: [
-          AutoRoute(
-            path: '',
-            page: MyQuestionsRoute.page,
-            usesPathAsKey: true,
+
+final goRouter = GoRouter(
+  initialLocation: '/auth',
+  routes: [
+    GoRoute(
+      path: '/auth',
+      name: 'auth',
+      builder: (context, state) => const AuthScreen(),
+    ),
+    
+    ShellRoute(
+      builder: (context, state, child) => MainScreen(child:child),
+      routes: [
+        // Главный маршрут с редиректом
+        GoRoute(
+          path: '/main',
+          redirect: (context, state) => '/main/department-questions',
+        ),
+        // Все остальные routes остаются без изменений
+        GoRoute(
+          path: '/main/my-questions',
+          name: 'myQuestions',
+          builder: (context, state) => MyQuestionsScreen.create(),
+          routes: [
+            GoRoute(
+              path: 'detail/:questionId',
+              name: 'myQuestionsDetail',
+              builder: (context, state) {
+                final questionId = int.parse(state.pathParameters['questionId'] as String);
+                return DetailScreen.create(questionId: questionId);
+              },
             ),
-          AutoRoute(
-            path: 'detail/:questionId',
-            page: DetailRoute.page,
-            fullscreenDialog: true,
-            usesPathAsKey: true
-          ),
-        ],
-      ),
+          ],
+        ),
 
-      // вопросы отделу
-      AutoRoute(
-        path: 'department-questions',
-        page: DepartamentQuestionsRouteWrapper.page,
-        children: [
-          AutoRoute(path: '', page: DepartamentQuestionsRoute.page, usesPathAsKey: true),
-          AutoRoute(path: 'detail/:questionId', page: DetailRoute.page, usesPathAsKey: true),
-        ],
-      ),
-      //создать вопрос
-      AutoRoute(path: 'create-questions', 
-      page: CreateQuestionRouteWrapper.page, children: [AutoRoute(path: 'create-questions', 
-      page: CreateQuestionRoute.page,)]),
+        GoRoute(
+          path: '/main/department-questions',
+          name: 'departmentQuestions', 
+          builder: (context, state) => DepartamentQuestionsScreen.create(),
+          routes: [
+            GoRoute(
+              path: 'detail/:questionId',
+              name: 'departmentQuestionsDetail',
+              builder: (context, state) {
+                final questionId = int.parse(state.pathParameters['questionId'] as String);
+                return DetailScreen.create(questionId: questionId);
+              },
+            ),
+          ],
+        ),
 
-      
-     //все вопросы
-       AutoRoute(
-        path: 'all-questions',
-        page: AllQuestionsRouteWrapper.page,
-        children: [
-          AutoRoute(path: '', page: AllQuestionsRoute.page, usesPathAsKey: true),
-          AutoRoute(path: 'detail/:questionId', page: DetailRoute.page, usesPathAsKey: true),
-        ],
-      ),
-    ],
-  );
-  // final _mainNavigator = AutoRoute(
-  //   page: MainRoute.page,
-  //   path: '/main',
-  //   children: [
-  //     // Прямые routes без лишней вложенности
-  //     AutoRoute(path: 'my-questions', page: MyQuestionsRoute.page),
-  //     AutoRoute(path: 'department-questions', page: DepartamentQuestionsRoute.page),
-  //     AutoRoute(path: 'create-questions', page: CreateQuestionRoute.page),
-  //     AutoRoute(path: 'all-questions', page: AllQuestionsRoute.page),
-  //     // Детальные страницы
-  //     AutoRoute(
-  //       path: 'detail/:questionId',
-  //       page: DetailRoute.page,
-  //       fullscreenDialog: true,
-  //     ),
-  //   ],
-  // );
+        GoRoute(
+          path: '/main/create-questions',
+          name: 'createQuestions',
+          builder: (context, state) => CreateQuestionScreen.create(),
+        ),
 
-  final _authNavigator = AutoRoute(initial: true, page: AuthRoute.page);
+        GoRoute(
+          path: '/main/all-questions',
+          name: 'allQuestions',
+          builder: (context, state) => AllQuestionsScreen.create(),
+          routes: [
+            GoRoute(
+              path: 'detail/:questionId',
+              name: 'allQuestionsDetail',
+              builder: (context, state) {
+                final questionId = int.parse(state.pathParameters['questionId'] as String);
+                return DetailScreen.create(questionId: questionId);
+              },
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+  redirect: (context, state) => _handleNavigation(context, state),
+);
 
+String? _handleNavigation(BuildContext context, GoRouterState state) {
+  final currentLocation = state.uri.path;
+  final newLocation = state.matchedLocation; // Текущий matching route
+
+  // Проверяем, переходим ли мы с детального экрана
+  final isComingFromDetail = _isDetailScreen(currentLocation);
+  final isGoingToMain = _isMainScreen(newLocation);
+
+  if (isComingFromDetail && isGoingToMain) {
+    // Если переходим с детального экрана на главный - это навигация назад
+    return null; // Разрешаем навигацию
+  }
+
+  // Если пытаемся перейти на другой раздел из детального экрана
+  if (isComingFromDetail && _isOtherMainScreen(newLocation, currentLocation)) {
+    // Сначала нужно закрыть детальный экран
+    return _getParentRoute(currentLocation);
+  }
+
+  return null;
+}
+
+bool _isDetailScreen(String path) {
+  return path.contains('/detail/');
+}
+
+bool _isMainScreen(String path) {
+  return path == '/main/my-questions' ||
+         path == '/main/department-questions' ||
+         path == '/main/all-questions' ||
+         path == '/main/create-questions';
+}
+
+bool _isOtherMainScreen(String newPath, String currentPath) {
+  if (!_isMainScreen(newPath)) return false;
+  
+  final currentBase = _getBaseRoute(currentPath);
+  final newBase = _getBaseRoute(newPath);
+  
+  return currentBase != newBase;
+}
+
+String _getBaseRoute(String path) {
+  if (path.contains('my-questions')) return 'my-questions';
+  if (path.contains('department-questions')) return 'department-questions';
+  if (path.contains('all-questions')) return 'all-questions';
+  if (path.contains('create-questions')) return 'create-questions';
+  return '';
+}
+
+String _getParentRoute(String detailPath) {
+  if (detailPath.contains('my-questions/detail')) {
+    return '/main/my-questions';
+  } else if (detailPath.contains('department-questions/detail')) {
+    return '/main/department-questions';
+  } else if (detailPath.contains('all-questions/detail')) {
+    return '/main/all-questions';
+  }
+  return '/main';
 }

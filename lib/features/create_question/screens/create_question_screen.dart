@@ -1,6 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 
-import 'package:auto_route/auto_route.dart';
+
 import 'package:flutter/material.dart';
 import 'package:questionnaire/features/create_question/bloc/create_question_bloc.dart';
 import 'package:questionnaire/features/questionnaire_repository/questionnaire_repository.dart';
@@ -12,9 +12,17 @@ import '../../../models/tag.dart';
 import '../../injection_container.dart';
 import 'widgets/dropdown_menu_widget.dart';
 
-@RoutePage()
+
 class CreateQuestionScreen extends StatefulWidget {
   const CreateQuestionScreen({super.key});
+
+  static Widget create(){
+    return BlocProvider(
+      create: (context) =>
+              container<CreateQuestionBloc>()..add(GetQuestionParamsEvent()),
+      child: CreateQuestionScreen()
+    );
+  }
 
   @override
   State<CreateQuestionScreen> createState() => _CreateQuestionScreenState();

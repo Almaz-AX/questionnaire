@@ -1,13 +1,33 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:questionnaire/features/all_questions/bloc/all_questions_bloc/all_questions_bloc.dart';
+import 'package:questionnaire/features/all_questions/bloc/filter_bloc/filter_bloc.dart';
 import 'package:questionnaire/features/all_questions/screens/widgets/filter.dart';
 import 'package:questionnaire/features/components/question_card.dart';
+import 'package:questionnaire/features/injection_container.dart';
 
-@RoutePage()
+
 class AllQuestionsScreen extends StatelessWidget {
   const AllQuestionsScreen({super.key});
+
+  static Widget create(){
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create:
+              (context) =>
+                  container<AllQuestionsBloc>()..add(AllQuestionsGetEvent()),
+        ),
+        BlocProvider(
+          create:
+              (context) =>
+                  container<FilterBloc>()..add(FilterGetEvent()),
+        ),
+      ],
+      child: AllQuestionsScreen(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +61,9 @@ class AllQuestionsScreen extends StatelessWidget {
                     ).add(AllQuestionsGetEvent(params: state.params));
                   }
 
-                  return QuestionCard(question: state.questions[index]);
+                  return QuestionCard(
+                    onTap: () => context.push('/main/all-questions/detail/${state.questions[index].id}'),
+                    question: state.questions[index]);
                 }, childCount: state.questions.length),
               ),
             if (state is AllQuestionsLoading)

@@ -1,8 +1,8 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:questionnaire/features/injection_container.dart';
 import 'package:questionnaire/features/questionnaire_repository/questionnaire_repository.dart';
-import 'package:questionnaire/routes/app_router.gr.dart';
+
 
 class UserMenu extends StatefulWidget {
   const UserMenu({super.key});
@@ -40,7 +40,7 @@ class _UserMenuState extends State<UserMenu> {
         ),
         MenuItemButton(
           onPressed: () {
-            AutoRouter.of(context).replace(AuthRoute());
+            context.replace('/auth');
           },
           child: const Text('Выйти'),
         ),

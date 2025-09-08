@@ -10,10 +10,18 @@ import '../../../models/department.dart';
 import '../../../models/question.dart';
 import '../../injection_container.dart';
 
-@RoutePage(deferredLoading: true)
-class DetailScreen extends StatelessWidget implements AutoRouteWrapper {
+class DetailScreen extends StatelessWidget {
   const DetailScreen({super.key, @pathParam required this.questionId});
   final int questionId;
+  static Widget create({required int questionId}) {
+    return BlocProvider(
+      create:
+          (context) =>
+              container<DetailBloc>()
+                ..add(DetailQuestionGetEvent(queestionId: questionId)),
+      child: DetailScreen(questionId: questionId),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,17 +43,6 @@ class DetailScreen extends StatelessWidget implements AutoRouteWrapper {
       },
     );
   }
-
-  @override
-  Widget wrappedRoute(BuildContext context) {
-    return BlocProvider(
-      create:
-          (context) =>
-              container<DetailBloc>()
-                ..add(DetailQuestionGetEvent(queestionId: questionId)),
-      child: this,
-    );
-  }
 }
 
 class _ResponsiveLayout extends StatelessWidget {
@@ -64,13 +61,17 @@ class _ResponsiveLayout extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Left column - Question and answers (scrollable)
-              Expanded(flex: 5, child:ListView(
-                children: [
-                   QuestionContent(question: question),
-                   if (question.answers != null && question.answers!.isNotEmpty)
-                  AnswerWidget(question.answers!),
-                ],
-              )),
+              Expanded(
+                flex: 5,
+                child: ListView(
+                  children: [
+                    QuestionContent(question: question),
+                    if (question.answers != null &&
+                        question.answers!.isNotEmpty)
+                      AnswerWidget(question.answers!),
+                  ],
+                ),
+              ),
 
               // Right column - Answer form (fixed)
               SizedBox(width: 16),

@@ -1,8 +1,7 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
-import 'package:questionnaire/routes/app_router.gr.dart';
 
-@RoutePage()
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
 class AuthScreen extends StatelessWidget {
   const AuthScreen({super.key});
 
@@ -35,7 +34,7 @@ class AuthScreen extends StatelessWidget {
               SizedBox(height: 24),
               ElevatedButton(
                 onPressed: () {
-                  AutoRouter.of(context).replace(MainRoute());
+                  context.replace('/main/department-questions');
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),

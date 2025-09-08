@@ -1,13 +1,22 @@
-import 'package:auto_route/auto_route.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:questionnaire/features/components/question_card.dart';
 import 'package:questionnaire/features/departament_questions/bloc/departament_questions_bloc.dart';
+import 'package:questionnaire/features/injection_container.dart';
 
-@RoutePage()
 class DepartamentQuestionsScreen extends StatelessWidget {
   const DepartamentQuestionsScreen({super.key});
-
+ static Widget create(){
+  return BlocProvider(
+      create:
+          (context) =>
+              container<DepartamentQuestionsBloc>()
+                ..add(DepartamentQuestionsGetEvent()),
+      child: DepartamentQuestionsScreen(),
+    );
+ }
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<DepartamentQuestionsBloc, DepartamentQuestionsState>(
@@ -40,7 +49,10 @@ class DepartamentQuestionsScreen extends StatelessWidget {
                 count == state.questions.length) {
               return Center(child: CircularProgressIndicator());
             }
-            return QuestionCard(question: state.questions[count]);
+            return QuestionCard(
+              onTap: () => context.push('/main/department-questions/detail/${state.questions[count].id}'),
+              question: state.questions[count],
+              );
           },
         );
       },

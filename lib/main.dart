@@ -10,13 +10,11 @@ void main() async {
 }
 
 class MainApp extends StatelessWidget {
-  MainApp({super.key});
-  final _appRouter = AppRouter();
-
+  const MainApp({super.key});
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      routerConfig: _appRouter.config(),
+      routerConfig: goRouter,
       theme: appTheme,
     );
   }
