@@ -4,8 +4,8 @@ part of 'all_questions_bloc.dart';
 sealed class AllQuestionsEvent {}
 
 final class AllQuestionsGetEvent extends AllQuestionsEvent {
-  final GetQuestionsParams params;
-  AllQuestionsGetEvent({this.params = const GetQuestionsParams()});
+  final QuestionsParams params;
+  AllQuestionsGetEvent({this.params = const QuestionsParams()});
 }
 
-final class AllQuestionsClearEvent extends AllQuestionsEvent{}
+final class AllQuestionsClearEvent extends AllQuestionsEvent {}

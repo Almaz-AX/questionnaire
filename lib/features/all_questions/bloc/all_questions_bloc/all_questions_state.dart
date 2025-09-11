@@ -19,7 +19,7 @@ final class AllQuestionsLoading extends AllQuestionsState {
 
 class AllQuestionsSuccess extends AllQuestionsState {
   final int totalCount;
-  final GetQuestionsParams params;
+  final QuestionsParams params;
   const AllQuestionsSuccess({
     required super.questions,
     required this.totalCount,

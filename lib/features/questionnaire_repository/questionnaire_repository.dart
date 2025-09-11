@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:questionnaire/features/questionnaire_repository/drawing_list_params.dart';
 import 'package:questionnaire/models/answer_create.dart';
+import 'package:questionnaire/models/drawing_list.dart';
 import 'package:questionnaire/models/question_create.dart';
 import 'package:questionnaire/models/response_questions.dart';
 
@@ -8,18 +10,18 @@ import '../../models/product.dart';
 import '../../models/question.dart';
 import '../../models/tag.dart';
 import '../../models/user.dart';
-import 'get_questions_params.dart';
+import 'questions_params.dart';
 
 abstract interface class QuestionnaireRepository {
   //question
-  Future<ResponseQuestions> getQuestions({ required GetQuestionsParams params,
-  });
+  Future<ResponseQuestions> getQuestions({required QuestionsParams params});
   Future<int> createQuestion(QuestionCreate params);
   Future<Question> getQuestion(int qiestionId);
   Future<List<Department>> getDepartments();
   Future<List<Tag>> getTags();
   Future<List<Product>> getProducts();
   Future<int> createAnswer(AnswerCreate params);
+  Future<DrawingList> getGrawingList(DrawingListParams params);
 
   User currenUser();
 }
@@ -40,12 +42,14 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
 
   @override
   Future<ResponseQuestions> getQuestions({
-    GetQuestionsParams params = const GetQuestionsParams(),
+    QuestionsParams params = const QuestionsParams(),
   }) async {
     final path = '/question/extended/questions';
     final responseData =
         (await client.get(path, queryParameters: params.toJson())).data as Map;
-    final responseQuestions = ResponseQuestions.fromJson(responseData as Map<String,dynamic>);
+    final responseQuestions = ResponseQuestions.fromJson(
+      responseData as Map<String, dynamic>,
+    );
     return responseQuestions;
   }
 
@@ -98,7 +102,7 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
         responseData.map((data) => Product.fromJson(data)).toList();
     return products;
   }
-  
+
   @override
   Future<int> createAnswer(AnswerCreate params) async {
     final path = '/answer';
@@ -106,5 +110,16 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
     final responseData =
         (await client.post(path, data: json)).data as Map<String, dynamic>;
     return responseData['id'] as int;
+  }
+  
+  @override
+  Future<DrawingList> getGrawingList(DrawingListParams params) async {
+    final path = '/drawing/list';
+    final responseData =
+        (await client.get(path, queryParameters: params.toJson())).data as Map;
+    final drawingList = DrawingList.fromJson(
+      responseData as Map<String, dynamic>,
+    );
+    return drawingList;
   }
 }

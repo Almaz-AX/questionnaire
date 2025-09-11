@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:questionnaire/features/all_questions/bloc/all_questions_bloc/all_questions_bloc.dart';
 import 'package:questionnaire/features/all_questions/bloc/filter_bloc/filter_bloc.dart';
 import 'package:questionnaire/features/create_question/screens/widgets/dropdown_menu_widget.dart';
-import 'package:questionnaire/features/questionnaire_repository/get_questions_params.dart';
+import 'package:questionnaire/features/questionnaire_repository/questions_params.dart';
 import 'package:questionnaire/models/department.dart';
 import 'package:questionnaire/models/product.dart';
 
@@ -160,7 +160,7 @@ class _FilterFormState extends State<_FilterForm> {
       return;
     }
     _formKey.currentState!.save();
-    final filterData = GetQuestionsParams(
+    final filterData = QuestionsParams(
       departmentId: _selectedDepartmentTo?.id,
       productName: _selectedProductName,
       productNumber: _selectedProduct?.number,

@@ -14,29 +14,15 @@ class MainScreen extends StatelessWidget {
     final selectedIndex = _getSelectedIndex(currentPath);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            ImageIcon(AssetImage(Assets.logo), color: Colors.white),
-            const SizedBox(width: 8),
-            const Text('Questionnaire'),
-          ],
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: UserMenu(),
-          ),
-        ],
-      ),
+      appBar: MainAppBar(),
       body: Row(
         children: [
           // NavigationRail сайдбар
           _buildNavigationRail(selectedIndex, context),
-          
+
           // Вертикальный разделитель
           const VerticalDivider(thickness: 1, width: 1),
-          
+
           // Основной контент
           Expanded(child: child),
         ],
@@ -51,12 +37,14 @@ class MainScreen extends StatelessWidget {
         elevation: 5,
         extended: true,
         selectedIndex: selectedIndex,
-        onDestinationSelected: (index) => _onDestinationSelected(index, context),
-        destinations: const [
+        onDestinationSelected:
+            (index) => _onDestinationSelected(index, context),
+        destinations: [
           NavigationRailDestination(
             icon: Icon(Icons.question_answer),
             selectedIcon: Icon(Icons.question_answer, color: Colors.blue),
             label: Text('Мои вопросы'),
+            
           ),
           NavigationRailDestination(
             icon: Icon(Icons.business_rounded),
@@ -70,9 +58,13 @@ class MainScreen extends StatelessWidget {
           ),
           NavigationRailDestination(
             icon: Icon(Icons.manage_search_outlined),
-            selectedIcon: Icon(Icons.manage_search_outlined, color: Colors.blue),
+            selectedIcon: Icon(
+              Icons.manage_search_outlined,
+              color: Colors.blue,
+            ),
             label: Text('Все вопросы'),
           ),
+                
         ],
       ),
     );
@@ -91,7 +83,7 @@ class MainScreen extends StatelessWidget {
       '/main/my-questions',
       '/main/department-questions',
       '/main/create-questions',
-      '/main/all-questions'
+      '/main/all-questions',
     ];
     context.go(paths[index]);
   }
@@ -105,7 +97,6 @@ class Archive extends StatelessWidget {
     return const Placeholder();
   }
 }
-
 
 class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
   const MainAppBar({super.key});

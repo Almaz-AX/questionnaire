@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:meta/meta.dart';
-import 'package:questionnaire/features/questionnaire_repository/get_questions_params.dart';
+import 'package:questionnaire/features/questionnaire_repository/questions_params.dart';
 
 import '../../../../models/question.dart';
 import '../../../questionnaire_repository/questionnaire_repository.dart';
@@ -20,12 +20,27 @@ class MyQuestionsBloc extends Bloc<MyQuestionsEvent, MyQuestionsState> {
     Emitter<MyQuestionsState> emit,
   ) async {
     try {
-      emit(MyQuestionsLoading(questions:state.questions));
+      emit(MyQuestionsLoading(questions: state.questions));
       final currentUser = repository.currenUser();
-      final responseQuestions = await repository.getQuestions(params: GetQuestionsParams(userId: currentUser.id, offset: state.questions.length));
-      emit(MyQuestionsSuccess(questions: responseQuestions.items, totalCount: responseQuestions.totalRows));
+      final responseQuestions = await repository.getQuestions(
+        params: QuestionsParams(
+          userId: currentUser.id,
+          offset: state.questions.length,
+        ),
+      );
+      emit(
+        MyQuestionsSuccess(
+          questions: responseQuestions.items,
+          totalCount: responseQuestions.totalRows,
+        ),
+      );
     } on DioException catch (e) {
-      emit(MyQuestionsFailure(questions: state.questions ,message: e.message ?? "Что то пошло не так"));
+      emit(
+        MyQuestionsFailure(
+          questions: state.questions,
+          message: e.message ?? "Что то пошло не так",
+        ),
+      );
       rethrow;
     }
   }
