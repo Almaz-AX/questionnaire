@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
-import 'package:questionnaire/features/questionnaire_repository/questionnaire_repository.dart';
+import 'package:questionnaire/features/repository/questionnaire_repository/questionnaire_repository.dart';
 import 'package:questionnaire/models/department.dart';
 import 'package:questionnaire/models/product.dart';
 

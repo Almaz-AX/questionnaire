@@ -13,11 +13,13 @@ final class CreateQuestionParamsGetSuccess extends CreateQuestionState {
   final List<Product> products;
   final List<Department> departments;
   final List<Tag> tags;
+  final User currentUser;
 
   CreateQuestionParamsGetSuccess({
     required this.products,
     required this.departments,
     required this.tags,
+    required this.currentUser,
   });
 }
 

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:questionnaire/features/all_questions/bloc/all_questions_bloc/all_questions_bloc.dart';
 import 'package:questionnaire/features/all_questions/bloc/filter_bloc/filter_bloc.dart';
 import 'package:questionnaire/features/create_question/screens/widgets/dropdown_menu_widget.dart';
-import 'package:questionnaire/features/questionnaire_repository/questions_params.dart';
+import 'package:questionnaire/features/repository/questionnaire_repository/questions_params.dart';
 import 'package:questionnaire/models/department.dart';
 import 'package:questionnaire/models/product.dart';
 

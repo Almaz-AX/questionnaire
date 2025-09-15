@@ -8,7 +8,10 @@ part of 'drawing_list.dart';
 
 _DrawingList _$DrawingListFromJson(Map<String, dynamic> json) => _DrawingList(
   cwd: json['cwd'] as String,
-  breadcrumbs: json['breadcrumbs'] as String,
+  breadcrumbs:
+      (json['breadcrumbs'] as List<dynamic>)
+          .map((e) => Breadcrumb.fromJson(e as Map<String, dynamic>))
+          .toList(),
   total: (json['total'] as num).toInt(),
   page: (json['page'] as num).toInt(),
   perPage: (json['per_page'] as num).toInt(),
@@ -27,3 +30,9 @@ Map<String, dynamic> _$DrawingListToJson(_DrawingList instance) =>
       'per_page': instance.perPage,
       'items': instance.items,
     };
+
+_Breadcrumb _$BreadcrumbFromJson(Map<String, dynamic> json) =>
+    _Breadcrumb(label: json['label'] as String, path: json['path'] as String);
+
+Map<String, dynamic> _$BreadcrumbToJson(_Breadcrumb instance) =>
+    <String, dynamic>{'label': instance.label, 'path': instance.path};

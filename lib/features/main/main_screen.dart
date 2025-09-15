@@ -1,7 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:questionnaire/assets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:questionnaire/features/injection_container.dart';
+import 'package:questionnaire/features/main/widgets/bloc/user_bloc.dart';
 import 'package:questionnaire/features/main/widgets/user_menu.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MainScreen extends StatelessWidget {
   final Widget child;
@@ -14,7 +19,20 @@ class MainScreen extends StatelessWidget {
     final selectedIndex = _getSelectedIndex(currentPath);
 
     return Scaffold(
-      appBar: MainAppBar(),
+      appBar: AppBar(
+        title: Row(
+          children: [ImageIcon(AssetImage(Assets.logo), color: Colors.white)],
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: BlocProvider(
+              create: (context) => container<UserMenuBloc>()..add(UserGetEvent()),
+              child: UserMenu(),
+            ),
+          ),
+        ],
+      ),
       body: Row(
         children: [
           // NavigationRail сайдбар
@@ -44,7 +62,6 @@ class MainScreen extends StatelessWidget {
             icon: Icon(Icons.question_answer),
             selectedIcon: Icon(Icons.question_answer, color: Colors.blue),
             label: Text('Мои вопросы'),
-            
           ),
           NavigationRailDestination(
             icon: Icon(Icons.business_rounded),
@@ -64,7 +81,13 @@ class MainScreen extends StatelessWidget {
             ),
             label: Text('Все вопросы'),
           ),
-                
+
+          NavigationRailDestination(
+            padding: EdgeInsets.only(top: 20),
+            icon: Icon(Icons.archive),
+            selectedIcon: Icon(Icons.archive, color: Colors.blue),
+            label: Text('Архив'),
+          ),
         ],
       ),
     );
@@ -75,26 +98,23 @@ class MainScreen extends StatelessWidget {
     if (currentPath.contains('department-questions')) return 1;
     if (currentPath.contains('create-questions')) return 2;
     if (currentPath.contains('all-questions')) return 3;
-    return 0;
+    return 1;
   }
 
-  void _onDestinationSelected(int index, BuildContext context) {
+  void _onDestinationSelected(int index, BuildContext context) async {
     final paths = [
       '/main/my-questions',
       '/main/department-questions',
       '/main/create-questions',
       '/main/all-questions',
+      '/archive',
     ];
-    context.go(paths[index]);
-  }
-}
-
-class Archive extends StatelessWidget {
-  const Archive({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Placeholder();
+    final path = paths[index];
+    if (kIsWeb && path == '/archive') {
+      await launchUrl(Uri.parse('#/archive'), webOnlyWindowName: '_blank');
+      return;
+    }
+    context.go(path);
   }
 }
 

@@ -11,7 +11,7 @@ abstract class DrawingList with _$DrawingList {
   @JsonSerializable(fieldRename: FieldRename.snake)
   const factory DrawingList({
     required String cwd,
-    required String breadcrumbs,
+    required List<Breadcrumb> breadcrumbs,
     required int total,
     required int page,
     required int perPage,
@@ -19,4 +19,14 @@ abstract class DrawingList with _$DrawingList {
   }) = _DrawingList;
   factory DrawingList.fromJson(Map<String, Object?> json) =>
       _$DrawingListFromJson(json);
+}
+
+@freezed
+abstract class Breadcrumb with _$Breadcrumb {
+  const factory Breadcrumb({
+    required String label,
+    required String path,
+  }) = _Breadcrumb;
+  factory Breadcrumb.fromJson(Map<String, Object?> json) =>
+      _$BreadcrumbFromJson(json);
 }

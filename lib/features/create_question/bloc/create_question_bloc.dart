@@ -1,12 +1,14 @@
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
-import 'package:questionnaire/features/questionnaire_repository/questionnaire_repository.dart';
+import 'package:questionnaire/features/repository/questionnaire_repository/questionnaire_repository.dart';
 import 'package:questionnaire/models/question_create.dart';
+import 'package:questionnaire/models/user.dart';
 
 import '../../../models/department.dart';
 import '../../../models/product.dart';
 import '../../../models/tag.dart';
+import '../../repository/auth_repository/auth_repository.dart';
 
 part 'create_question_event.dart';
 part 'create_question_state.dart';
@@ -14,7 +16,8 @@ part 'create_question_state.dart';
 class CreateQuestionBloc
     extends Bloc<CreateQuestionEvent, CreateQuestionState> {
   final QuestionnaireRepository repository;
-  CreateQuestionBloc({required this.repository})
+  final AuthRepository authRepository;
+  CreateQuestionBloc({required this.repository, required this.authRepository})
     : super(CreateQuestionInitial()) {
     on<SubmitQuestionEvent>(_onCreateQuestionEvent);
     on<GetQuestionParamsEvent>(_onGetQuestionParamsEvent);
@@ -43,11 +46,13 @@ class CreateQuestionBloc
       final products = await repository.getProducts();
       final departments = await repository.getDepartments();
       final tags = await repository.getTags();
+      final user = await authRepository.getCurrentUser();
       emit(
         CreateQuestionParamsGetSuccess(
           products: products,
           departments: departments,
           tags: tags,
+          currentUser: user
         ),
       );
     } on DioException catch (e) {

@@ -1,8 +1,8 @@
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:meta/meta.dart';
-import 'package:questionnaire/features/questionnaire_repository/questions_params.dart';
-import 'package:questionnaire/features/questionnaire_repository/questionnaire_repository.dart';
+import 'package:questionnaire/features/repository/questionnaire_repository/questions_params.dart';
+import 'package:questionnaire/features/repository/questionnaire_repository/questionnaire_repository.dart';
 import 'package:questionnaire/models/question.dart';
 
 part 'all_questions_event.dart';

@@ -5,6 +5,7 @@ import 'package:questionnaire/features/detail/bloc/detail_bloc.dart';
 import 'package:questionnaire/features/detail/detail_screen/widgets/answer_widget.dart';
 import 'package:questionnaire/features/detail/detail_screen/widgets/form_answer.dart';
 import 'package:questionnaire/features/detail/detail_screen/widgets/question_content.dart';
+import 'package:questionnaire/models/user.dart';
 
 import '../../../models/department.dart';
 import '../../../models/question.dart';
@@ -34,6 +35,7 @@ class DetailScreen extends StatelessWidget {
             return Center(child: Text(state.message));
           case DetailSuccess _:
             return _ResponsiveLayout(
+              user: state.currenUser,
               question: state.question,
               departments: state.departments,
             );
@@ -48,8 +50,9 @@ class DetailScreen extends StatelessWidget {
 class _ResponsiveLayout extends StatelessWidget {
   final Question question;
   final List<Department> departments;
+  final User user;
 
-  const _ResponsiveLayout({required this.question, required this.departments});
+  const _ResponsiveLayout({required this.question, required this.departments, required this.user});
 
   @override
   Widget build(BuildContext context) {
@@ -80,8 +83,9 @@ class _ResponsiveLayout extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 16.0),
                   child: FormAnswer(
-                    questionId: question.id,
+                    question: question,
                     departments: departments,
+                    user: user,
                   ),
                 ),
               ),
@@ -95,7 +99,7 @@ class _ResponsiveLayout extends StatelessWidget {
               if (question.answers != null && question.answers!.isNotEmpty)
                 AnswerWidget(question.answers!),
               //SizedBox(height: 16),
-              FormAnswer(questionId: question.id, departments: departments),
+              FormAnswer(question: question, departments: departments, user: user,),
             ],
           );
         }

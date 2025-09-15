@@ -3,9 +3,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:questionnaire/features/create_question/bloc/create_question_bloc.dart';
-import 'package:questionnaire/features/questionnaire_repository/questionnaire_repository.dart';
 import 'package:questionnaire/models/question_create.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:questionnaire/models/user.dart';
 import '../../../models/department.dart';
 import '../../../models/product.dart';
 import '../../../models/tag.dart';
@@ -37,7 +37,7 @@ class _CreateQuestionScreenState extends State<CreateQuestionScreen> {
   Tag? _selectedTag;
   String? _bodyQuestion;
   List<String> _prodcutsNumber = [];
-  void _submitForm(BuildContext context) {
+  void _submitForm(BuildContext context, User user) {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -45,10 +45,9 @@ class _CreateQuestionScreenState extends State<CreateQuestionScreen> {
     final questionData = QuestionCreate(
       title: 'string string',
       body: _bodyQuestion!,
-      departmentFrom:
-          container<QuestionnaireRepository>().currenUser().departmentId!,
+      departmentFrom: user.department!.id,
       departmentTo: _selectedDepartmentTo!.id,
-      userId: container<QuestionnaireRepository>().currenUser().id,
+      userId: user.id,
       productId: _selectedProduct!.id,
       tagId: _selectedTag!.value,
     );
@@ -222,7 +221,7 @@ class _CreateQuestionScreenState extends State<CreateQuestionScreen> {
                 onPressed:
                     state != null
                         ? () {
-                          _submitForm(context);
+                          _submitForm(context, state.currentUser);
                         }
                         : null,
                 child: Text('Задать вопрос'),

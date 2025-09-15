@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:questionnaire/features/detail/detail_screen/widgets/align_info_row.dart';
+import 'package:questionnaire/features/repository/questionnaire_repository/questionnaire_repository.dart' show QuestionStatus;
 import 'package:questionnaire/models/question.dart';
 
 class QuestionContent extends StatelessWidget {
@@ -25,7 +26,7 @@ class QuestionContent extends StatelessWidget {
                   Icons.question_answer,
                   color: Theme.of(context).primaryColor,
                 ),
-                SizedBox(width: 8),
+                SizedBox(width: 16),
                 Text(
                   'Содержание вопроса:',
                  style: theme.textTheme.headlineMedium?.copyWith(
@@ -111,10 +112,21 @@ class _Title extends StatelessWidget {
         AlignInfoRow(
           icon: Icons.circle,
           label: 'Статус:',
-          value: 'новый',
+          value: _getStatus(question.status),
           valueColor: Theme.of(context).primaryColor,
         ),
       ],
     );
   }
+
+  String _getStatus(String status){
+    if(question.status == QuestionStatus.open.name) {
+      return 'Открыт';
+      } else if (question.status == QuestionStatus.closed.name){ 
+        return 'Закрыт';
+        } 
+          return 'Отменен';
+          
+  }
+
 }

@@ -10,8 +10,9 @@ final class DetailLoading extends DetailState {}
 final class DetailSuccess extends DetailState {
   final Question question;
   final List<Department> departments;
+  final User currenUser;
 
-  DetailSuccess({required this.question,required this.departments});
+  DetailSuccess({required this.question, required this.departments, required this.currenUser});
 }
 
 final class DetailSumbitAnswerSuccess extends DetailState {}

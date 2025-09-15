@@ -78,7 +78,7 @@ class _AnswerItem extends StatelessWidget {
           AlignInfoRow(
               icon: Icons.business,
               label: 'Отдел отправителя:',
-              value: answer.user.departmentFrom,
+              value: answer.user.departmentFrom?? "",
             ),
             
             AlignInfoRow(

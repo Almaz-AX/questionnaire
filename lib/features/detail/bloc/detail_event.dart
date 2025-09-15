@@ -14,3 +14,13 @@ final class SubmitAnswerEvent extends DetailEvent {
 
   SubmitAnswerEvent(this.answer);
 }
+
+final class SubmitChangeStatusQuestionEvent extends DetailEvent {
+  final QuestionStatus status;
+  final int questionId;
+
+  SubmitChangeStatusQuestionEvent({
+    required this.status,
+    required this.questionId,
+  });
+}

@@ -2,15 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:questionnaire/features/create_question/screens/widgets/dropdown_menu_widget.dart';
 import 'package:questionnaire/features/detail/bloc/detail_bloc.dart';
-import 'package:questionnaire/features/injection_container.dart';
-import 'package:questionnaire/features/questionnaire_repository/questionnaire_repository.dart';
 import 'package:questionnaire/models/answer_create.dart';
 import 'package:questionnaire/models/department.dart';
+import 'package:questionnaire/models/question.dart';
+
+import '../../../../models/user.dart';
+import '../../../repository/questionnaire_repository/questionnaire_repository.dart';
 
 class FormAnswer extends StatefulWidget {
-  const FormAnswer({super.key, required this.questionId, required this.departments});
-  final int questionId;
+  const FormAnswer({
+    super.key,
+    required this.question,
+    required this.departments,
+    required this.user,
+  });
+  final Question question;
   final List<Department> departments;
+  final User user;
 
   @override
   State<FormAnswer> createState() => _FormAnswerState();
@@ -30,8 +38,8 @@ class _FormAnswerState extends State<FormAnswer> {
     final answerData = AnswerCreate(
       body: _textController.text,
       departmentTo: _selectedDepartmentTo!.id,
-      userId: container<QuestionnaireRepository>().currenUser().id,
-      questionId: widget.questionId,
+      userId: widget.user.id,
+      questionId: widget.question.id,
     );
 
     BlocProvider.of<DetailBloc>(context).add(SubmitAnswerEvent(answerData));
@@ -132,21 +140,61 @@ class _FormAnswerState extends State<FormAnswer> {
 
                 SizedBox(height: 20),
 
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.blueGrey[50],
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          onPressed:
+                              (widget.question.status != QuestionStatus.closed.name && widget.question.departmentFrom == widget.user.department!.name)
+                                  ? () {
+                                    BlocProvider.of<DetailBloc>(context).add(
+                                      SubmitChangeStatusQuestionEvent(
+                                        questionId: widget.question.id,
+                                        status: QuestionStatus.closed
+                                      ),
+                                    );
+                                  }
+                                  : null,
+
+                          child: Text(
+                            'Закрыть вопрос',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Theme.of(context).primaryColor,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    onPressed: () => _submitForm(context),
-                    child: Text(
-                      'Отправить ответ',
-                      style: TextStyle(fontSize: 16),
+                    SizedBox(width: 16),
+                    Expanded(
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          onPressed: () => _submitForm(context),
+                          child: Text(
+                            'Отправить ответ',
+                            style: TextStyle(fontSize: 16),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ],
             ),

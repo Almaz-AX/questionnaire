@@ -15,8 +15,16 @@ _User _$UserFromJson(Map<String, dynamic> json) => _User(
   email: json['email'] as String,
   isFreeze: json['is_freeze'] as bool?,
   roleId: (json['role_id'] as num?)?.toInt(),
-  departmentFrom: json['department_from'] as String,
+  role:
+      json['role'] == null
+          ? null
+          : Role.fromJson(json['role'] as Map<String, dynamic>),
+  departmentFrom: json['department_from'] as String?,
   departmentId: (json['department_id'] as num?)?.toInt(),
+  department:
+      json['department'] == null
+          ? null
+          : Department.fromJson(json['department'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
@@ -28,6 +36,16 @@ Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
   'email': instance.email,
   'is_freeze': instance.isFreeze,
   'role_id': instance.roleId,
+  'role': instance.role,
   'department_from': instance.departmentFrom,
   'department_id': instance.departmentId,
+  'department': instance.department,
+};
+
+_Role _$RoleFromJson(Map<String, dynamic> json) =>
+    _Role(id: (json['id'] as num).toInt(), name: json['name'] as String);
+
+Map<String, dynamic> _$RoleToJson(_Role instance) => <String, dynamic>{
+  'id': instance.id,
+  'name': instance.name,
 };

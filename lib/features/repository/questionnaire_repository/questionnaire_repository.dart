@@ -1,15 +1,16 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
-import 'package:questionnaire/features/questionnaire_repository/drawing_list_params.dart';
+import 'package:questionnaire/features/repository/questionnaire_repository/drawing_list_params.dart';
 import 'package:questionnaire/models/answer_create.dart';
 import 'package:questionnaire/models/drawing_list.dart';
 import 'package:questionnaire/models/question_create.dart';
 import 'package:questionnaire/models/response_questions.dart';
 
-import '../../models/department.dart';
-import '../../models/product.dart';
-import '../../models/question.dart';
-import '../../models/tag.dart';
-import '../../models/user.dart';
+import '../../../models/department.dart';
+import '../../../models/product.dart';
+import '../../../models/question.dart';
+import '../../../models/tag.dart';
 import 'questions_params.dart';
 
 abstract interface class QuestionnaireRepository {
@@ -22,8 +23,11 @@ abstract interface class QuestionnaireRepository {
   Future<List<Product>> getProducts();
   Future<int> createAnswer(AnswerCreate params);
   Future<DrawingList> getGrawingList(DrawingListParams params);
-
-  User currenUser();
+  Future<String> viewDrawing(String path);
+  Future<int> closeQuestion({
+    required int questionId,
+    required QuestionStatus status,
+  });
 }
 
 class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
@@ -60,23 +64,6 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
     return Question.fromJson(responseData);
   }
 
-  //заглушка для меня)
-  @override
-  User currenUser() {
-    return User(
-      firstName: 'Николай',
-      lastName: 'Николаев',
-      middleName: 'Николаевич',
-      username: 'nikolay',
-      email: 'nikolay@gmail.com',
-      isFreeze: false,
-      id: 5,
-      roleId: 42,
-      departmentId: 1,
-      departmentFrom: 'Разработка',
-    );
-  }
-
   @override
   Future<List<Department>> getDepartments() async {
     final path = '/department';
@@ -111,7 +98,7 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
         (await client.post(path, data: json)).data as Map<String, dynamic>;
     return responseData['id'] as int;
   }
-  
+
   @override
   Future<DrawingList> getGrawingList(DrawingListParams params) async {
     final path = '/drawing/list';
@@ -122,4 +109,30 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
     );
     return drawingList;
   }
+
+  Future<String> viewDrawing(String path) async {
+    final urlPath = '/drawing/view';
+    final responseData = await client.get('$urlPath/$path');
+    return responseData.data as String;
+  }
+
+  @override
+  Future<int> closeQuestion({
+    required int questionId,
+    required QuestionStatus status,
+  }) async {
+    final path = '/question/?id=$questionId';
+    final responseData =
+        (await client.put(
+              path,
+              data: jsonEncode({
+                'status': QuestionStatus.closed.name,
+                'updated_at': (DateTime.now().millisecondsSinceEpoch ~/ 1000),
+              }),
+            )).data
+            as Map<String, dynamic>;
+    return responseData['id'] as int;
+  }
 }
+
+enum QuestionStatus { open, closed, canceled }

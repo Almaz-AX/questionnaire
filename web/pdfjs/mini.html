@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>PDF Mini Viewer</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html,body,#viewer { margin:0; padding:0; height:100%; }
+    canvas { display:block; width:100%; height:auto; }
+    #log { position:fixed; right:8px; bottom:8px; font:12px monospace; color:#666; }
+  </style>
+</head>
+<body>
+  <div id="viewer"></div>
+  <div id="log"></div>
+
+  <script type="module">
+    import * as pdfjsLib from './pdf.mjs';
+
+    const viewer = document.getElementById('viewer');
+    const log = (m) => (document.getElementById('log').textContent = String(m));
+
+    window.addEventListener('error', (e) => {
+      viewer.innerHTML = `<pre style="font:12px monospace;color:#b00;padding:12px">
+JS ERROR: ${e.message}\n${e.filename}:${e.lineno}</pre>`;
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      viewer.innerHTML = `<pre style="font:12px monospace;color:#b00;padding:12px">
+Promise rejection: ${String(e.reason)}</pre>`;
+    });
+
+    async function render(src, zoom=1.2) {
+      let useWorker = true;
+      try {
+        // пробуем модульный воркер (файлы лежат рядом: ./pdf.worker.mjs)
+        pdfjsLib.GlobalWorkerOptions.workerPort = new Worker(
+          new URL('./pdf.worker.mjs', import.meta.url),
+          { type: 'module' }
+        );
+        log('worker: on');
+      } catch (_) {
+        // если не получилось — тихо уходим в disableWorker
+        useWorker = false;
+        log('worker: off (fallback)');
+      }
+
+      try {
+        const task = useWorker
+          ? pdfjsLib.getDocument(src)                       // url или data:
+          : pdfjsLib.getDocument({ url: src, disableWorker: true });
+
+        const pdf = await task.promise;
+
+        viewer.innerHTML = '';
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const vp = page.getViewport({ scale: zoom });
+          const c  = document.createElement('canvas');
+          c.width  = Math.floor(vp.width);
+          c.height = Math.floor(vp.height);
+          viewer.appendChild(c);
+          await page.render({ canvasContext: c.getContext('2d', {alpha:false}), viewport: vp }).promise;
+        }
+        log(`pages: ${pdf.numPages}  |  ${useWorker ? 'worker' : 'no worker'}`);
+      } catch (err) {
+        viewer.innerHTML = `<pre style="font:12px monospace;color:#b00;padding:12px">
+Open error:\n${String(err)}</pre>`;
+        log('error');
+      }
+    }
+
+    // Универсально: поддерживаем и #file= (data:), и #url=
+    const hp   = new URLSearchParams(location.hash.startsWith('#') ? location.hash.slice(1) : '');
+    const src  = hp.get('file') || hp.get('url');
+    const zoom = parseFloat(hp.get('zoom') || '1.2');
+
+    if (!src) {
+      viewer.innerHTML = '<div style="padding:12px;font:14px sans-serif">No file</div>';
+    } else {
+      render(src, zoom);
+    }
+
+    // Дополнительно: можно прислать данные через postMessage
+    window.addEventListener('message', (ev) => {
+      const d = ev.data || {};
+      if ((d.type === 'open-pdf' || d.type === 'open-url') && d.file) {
+        render(d.file, d.zoom || 1.2);
+      }
+    });
+  </script>
+</body>
+</html>

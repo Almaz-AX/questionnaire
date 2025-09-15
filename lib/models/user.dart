@@ -1,5 +1,6 @@
 // ignore: depend_on_referenced_packages
 import "package:freezed_annotation/freezed_annotation.dart";
+import "package:questionnaire/models/department.dart";
 
 part 'user.freezed.dart';
 part 'user.g.dart';
@@ -17,9 +18,18 @@ abstract class User with _$User {
     required String email,
     bool? isFreeze,
     int? roleId,
-    required String departmentFrom,
-    int? departmentId,
+    Role? role,
+    String? departmentFrom,
+    Department? department
   }) = _User;
 
   factory User.fromJson(Map<String, Object?> json) => _$UserFromJson(json);
+}
+
+@freezed
+abstract class Role with _$Role {
+  const factory Role({required int id, required String name}) = _Role;
+
+  factory Role.fromJson(Map<String, Object?> json) => _$RoleFromJson(json);
+
 }
