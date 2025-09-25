@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -174,7 +175,7 @@ class _FileTile extends StatelessWidget {
             onTap:
                 file.viewUrl != null
                     ? () {
-                      print('here');
+                      print('double tapped');
                       context.read<ArchiveBloc>().add(
                         ArchiveSelectFile(file: file),
                       );
@@ -183,44 +184,50 @@ class _FileTile extends StatelessWidget {
             onDoubleTap:
                 isPdf && file.viewUrl != null
                     ? () async {
-                      print('here');
-                      if (await canLaunchUrl(Uri.parse(file.viewUrl!))) {
-                        await launchUrl(
-                          Uri.parse(file.viewUrl!),
-                          webOnlyWindowName: '_blank',
-                        );
-                      }
+                      final api = container<Dio>().options.baseUrl.replaceFirst('/api/v1/', '');
+                      final url = ('$api${file.viewUrl!}');
+
+                      await launchUrl(
+                        Uri.parse(url),
+                        webOnlyWindowName: '_blank',
+                      );
                     }
-                    : ()=>print('here'),
+                    : () => print('here'),
             child: Tooltip(
               message:
-                isPdf
-                    ? 'Нажмите дважды чтобы открыть документ в новом окне'
-                    : '',
+                  isPdf
+                      ? 'Нажмите дважды чтобы открыть документ в новом окне'
+                      : '',
               child: Container(
                 padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                child: Row(children: [Icon(
-                  isPdf ? Icons.picture_as_pdf : Icons.insert_drive_file,
-                  color: isSelected ? Theme.of(context).colorScheme.primary : Colors.grey[700],
-                      size: 24,
-                ),
-                SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    file.name.replaceFirst('.pdf', ''),
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 18,
+                child: Row(
+                  children: [
+                    Icon(
+                      isPdf ? Icons.picture_as_pdf : Icons.insert_drive_file,
                       color:
                           isSelected
                               ? Theme.of(context).colorScheme.primary
-                              : null,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.normal,
+                              : Colors.grey[700],
+                      size: 24,
                     ),
-                  ),
+                    SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        file.name.replaceFirst('.pdf', ''),
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 18,
+                          color:
+                              isSelected
+                                  ? Theme.of(context).colorScheme.primary
+                                  : null,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                ])
               ),
             ),
           ),

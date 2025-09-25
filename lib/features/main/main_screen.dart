@@ -108,13 +108,14 @@ class MainScreen extends StatelessWidget {
       '/main/department-questions',
       '/main/create-questions',
       '/main/all-questions',
-      '/archive', 
+      '/archive',
     ];
     final path = paths[index];
 
     if (kIsWeb && path == '/archive') {
       final currentUrl = Uri.base.toString();
       final baseUrl = currentUrl.replaceAll(RegExp(r'#.*'), '');
+      print('$baseUrl#/archive');
 
       await launchUrl(
         Uri.parse('$baseUrl#/archive'), // ← Обновляем URL
