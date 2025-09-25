@@ -72,6 +72,7 @@ class _PdfMiniFrameState extends State<PdfMiniFrame> {
   void _setViewerSrc() {
     if (_iframe == null) return;
     final fileUrl = _fileUrlOn8080(widget.apiViewUrl);
+    print(fileUrl);
     final viewer = _viewerUrlOn8080(fileUrl, widget.zoom);
     _iframe!.src = viewer;
   }

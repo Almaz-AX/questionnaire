@@ -141,7 +141,7 @@ class QuestionCard extends StatelessWidget {
   }
 
   Widget _buildStatusText(String status, BuildContext context) {
-    Color? color = Colors.grey[200];
+    Color? color = Colors.grey[800];
     String value = 'закрыт';
     if (status == 'open') {
       color = Colors.green;

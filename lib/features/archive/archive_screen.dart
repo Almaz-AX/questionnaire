@@ -5,6 +5,7 @@ import 'package:questionnaire/features/archive/pdf_mini_frame.dart';
 import 'package:questionnaire/features/injection_container.dart';
 import 'package:questionnaire/features/repository/questionnaire_repository/questionnaire_repository.dart';
 import 'package:questionnaire/models/drawing.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'bloc/archive_bloc.dart';
 
 class ArchiveScreen extends StatelessWidget {
@@ -13,8 +14,10 @@ class ArchiveScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ArchiveBloc(repository: container<QuestionnaireRepository>())
-        ..add(ArchiveInit()),
+      create:
+          (_) =>
+              ArchiveBloc(repository: container<QuestionnaireRepository>())
+                ..add(ArchiveInit()),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Archive', style: TextStyle(color: Colors.white)),
@@ -64,7 +67,7 @@ class _TreePaneState extends State<_TreePane> {
               if (s.error != null) {
                 return Center(child: Text('Error: ${s.error}'));
               }
-              
+
               return ListView(
                 children: [
                   for (final it in s.root)
@@ -108,10 +111,11 @@ class _DirNode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ArchiveBloc, ArchiveState>(
-      buildWhen: (a, b) =>
-          a.expanded[path] != b.expanded[path] ||
-          a.dirCache[path] != b.dirCache[path] ||
-          a.loadingPaths.contains(path) != b.loadingPaths.contains(path),
+      buildWhen:
+          (a, b) =>
+              a.expanded[path] != b.expanded[path] ||
+              a.dirCache[path] != b.dirCache[path] ||
+              a.loadingPaths.contains(path) != b.loadingPaths.contains(path),
       builder: (context, s) {
         final isOpen = s.expanded[path] == true;
         final children = s.dirCache[path];
@@ -134,9 +138,14 @@ class _DirNode extends StatelessWidget {
                 )
               else if (children != null)
                 ...children.map(
-                  (it) => it.isDir
-                      ? _DirNode(path: it.path, name: it.name, level: level + 1)
-                      : _FileTile(file: it, level: level + 1),
+                  (it) =>
+                      it.isDir
+                          ? _DirNode(
+                            path: it.path,
+                            name: it.name,
+                            level: level + 1,
+                          )
+                          : _FileTile(file: it, level: level + 1),
                 ),
             ],
           ),
@@ -153,34 +162,67 @@ class _FileTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPdf = file.ext.toLowerCase() == '.pdf' || file.name.toLowerCase().endsWith('.pdf');
+    final isPdf =
+        file.ext.toLowerCase() == '.pdf' ||
+        file.name.toLowerCase().endsWith('.pdf');
     return BlocBuilder<ArchiveBloc, ArchiveState>(
       builder: (context, state) {
         final isSelected = state.selected?.path == file.path;
         return Container(
           padding: EdgeInsets.only(left: 3.0 + (level * 3.0)),
-          child: ListTile(
-            dense: true,
-            leading: Icon(
-              isPdf ? Icons.picture_as_pdf : Icons.insert_drive_file,
-              color: isSelected ? Theme.of(context).colorScheme.primary : null,
-            ),
-            title: Text(
-              file.name,
-              //file.name.replaceFirst('.pdf', ''),
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 18,
-                color: isSelected ? Theme.of(context).colorScheme.primary : null,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          child: InkWell(
+            onTap:
+                file.viewUrl != null
+                    ? () {
+                      print('here');
+                      context.read<ArchiveBloc>().add(
+                        ArchiveSelectFile(file: file),
+                      );
+                    }
+                    : null,
+            onDoubleTap:
+                isPdf && file.viewUrl != null
+                    ? () async {
+                      print('here');
+                      if (await canLaunchUrl(Uri.parse(file.viewUrl!))) {
+                        await launchUrl(
+                          Uri.parse(file.viewUrl!),
+                          webOnlyWindowName: '_blank',
+                        );
+                      }
+                    }
+                    : ()=>print('here'),
+            child: Tooltip(
+              message:
+                isPdf
+                    ? 'Нажмите дважды чтобы открыть документ в новом окне'
+                    : '',
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                child: Row(children: [Icon(
+                  isPdf ? Icons.picture_as_pdf : Icons.insert_drive_file,
+                  color: isSelected ? Theme.of(context).colorScheme.primary : Colors.grey[700],
+                      size: 24,
+                ),
+                SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    file.name.replaceFirst('.pdf', ''),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 18,
+                      color:
+                          isSelected
+                              ? Theme.of(context).colorScheme.primary
+                              : null,
+                      fontWeight:
+                          isSelected ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                ),
+                ])
               ),
             ),
-            onTap: file.viewUrl != null
-                ? (){context.read<ArchiveBloc>().add(ArchiveSelectFile(file: file));}
-                : null,
-            tileColor: isSelected
-                ? Theme.of(context).colorScheme.primary.withAlpha(20)
-                : null,
           ),
         );
       },

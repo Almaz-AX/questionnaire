@@ -30,23 +30,26 @@ Future<String> loadEnv() async {
       rethrow;
     }
   } else {
-    return 'http://192.168.0.106:8000/api/v1';
+    return 'http://192.168.0.106:8080/api/v1/';
   }
 }
 
 Future<void> init() async {
-  final baseUrl = await loadEnv();
+   String baseUrl = await loadEnv();
+  // if (kReleaseMode) {
+  //   baseUrl = '${Uri.base.origin}:api/v1/';
+  // }
+
+  print(Uri.base.origin);
   //EXTERNAL
   final tempDio = Dio(
     BaseOptions(
-      //baseUrl: "http://localhost:8000/api/v1",
       baseUrl: baseUrl,
-      //validateStatus: (status) => status != null && status < 500,
       headers: {
         'accept': 'application/json',
         'Content-Type': 'application/json',
       },
-      connectTimeout: Duration(seconds: 5),
+      connectTimeout: Duration(seconds: 30),
     ),
   );
 
@@ -75,7 +78,14 @@ Future<void> init() async {
   );
 
   tempDio.interceptors.add(authInterceptor);
-
+  tempDio.interceptors.add(LogInterceptor(
+  request: true,
+  requestHeader: true,
+  requestBody: true,
+  responseHeader: true,
+  responseBody: true,
+  logPrint: (log) => debugPrint('DIO: $log'),
+));
   //регистрируем dio в контейнере
 
   container.registerLazySingleton<Dio>(() => tempDio);
@@ -93,15 +103,15 @@ Future<void> init() async {
 
   //
   container.registerFactory(
-    () => UserMenuBloc(
-      repository: container<AuthRepository>(),
-  ));
+    () => UserMenuBloc(repository: container<AuthRepository>()),
+  );
 
   //create_question
   container.registerFactory(
     () => CreateQuestionBloc(
       authRepository: container<AuthRepository>(),
-      repository: container<QuestionnaireRepository>()),
+      repository: container<QuestionnaireRepository>(),
+    ),
   );
 
   //deparatment_questions
@@ -116,15 +126,16 @@ Future<void> init() async {
   container.registerFactory(
     () => MyQuestionsBloc(
       authRepository: container<AuthRepository>(),
-      repository: container<QuestionnaireRepository>()),
+      repository: container<QuestionnaireRepository>(),
+    ),
   );
 
   //detail
   container.registerFactory(
     () => DetailBloc(
       repository: container<QuestionnaireRepository>(),
-      authRepository: container<AuthRepository>()
-      ),
+      authRepository: container<AuthRepository>(),
+    ),
   );
 
   //all_ questions

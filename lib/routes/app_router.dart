@@ -22,11 +22,10 @@ GoRouter createRoute(context) => GoRouter(
     GoRoute(
       path: '/',
       redirect: (context, state) async {
-        if (state.uri.path == '/archive') return null;
-        final isLoggedIn =
-            await container<AuthRepository>()
-                .isAuthenticated(); // твоя проверка      
-        // дефолт при пустом пути:
+        // Только для пустого пути
+        if (state.uri.path != '/') return null;
+
+        final isLoggedIn = await container<AuthRepository>().isAuthenticated();
         return isLoggedIn ? '/main/department-questions' : '/auth';
       },
     ),
@@ -36,22 +35,14 @@ GoRouter createRoute(context) => GoRouter(
       name: 'auth',
       builder: (context, state) => const AuthScreen(),
     ),
-
     GoRoute(
       path: '/archive',
       name: 'archive',
       builder: (context, state) => const ArchiveScreen(),
     ),
-
     ShellRoute(
       builder: (context, state, child) => MainScreen(child: child),
       routes: [
-        // Главный маршрут с редиректом
-        GoRoute(
-          path: '/main',
-          redirect: (context, state) => '/main/department-questions',
-        ),
-        // Все остальные routes остаются без изменений
         GoRoute(
           path: '/main/my-questions',
           name: 'myQuestions',
@@ -122,37 +113,42 @@ GoRouter createRoute(context) => GoRouter(
 
 String? _handleNavigation(BuildContext context, GoRouterState state) {
   debugPrint('[router] incoming: ${state.uri}');
-  if (state.matchedLocation.startsWith('/archive')) return '/archive';
-  final authState = BlocProvider.of<AuthBloc>(context).state;
+  
+  // Первым делом обрабатываем archive
+  if (state.matchedLocation == '/archive') {
+    final authState = BlocProvider.of<AuthBloc>(context).state;
+    return (authState is! AuthAuthenticated) ? '/auth' : null;
+  }
 
+  final authState = BlocProvider.of<AuthBloc>(context).state;
   final isAuthRoute = state.matchedLocation == '/auth';
   final isMainRoute = state.matchedLocation.startsWith('/main');
 
+  // Проверка авторизации для main маршрутов
   if (authState is! AuthAuthenticated && isMainRoute) {
     return '/auth';
   }
 
+  // Редирект с auth на main если авторизован
   if (authState is AuthAuthenticated && isAuthRoute) {
     return '/main/department-questions';
   }
 
-  // Обработка навигации между детальными экранами
-  final currentLocation = state.uri.path;
-  final newLocation = state.matchedLocation; // Текущий matching route
+  // Логика детальных экранов ТОЛЬКО для main маршрутов
+  if (isMainRoute) {
+    final currentLocation = state.uri.path;
+    final newLocation = state.matchedLocation;
 
-  // Проверяем, переходим ли мы с детального экрана
-  final isComingFromDetail = _isDetailScreen(currentLocation);
-  final isGoingToMain = _isMainScreen(newLocation);
+    final isComingFromDetail = _isDetailScreen(currentLocation);
+    final isGoingToMain = _isMainScreen(newLocation);
 
-  if (isComingFromDetail && isGoingToMain) {
-    // Если переходим с детального экрана на главный - это навигация назад
-    return null; // Разрешаем навигацию
-  }
+    if (isComingFromDetail && isGoingToMain) {
+      return null;
+    }
 
-  // Если пытаемся перейти на другой раздел из детального экрана
-  if (isComingFromDetail && _isOtherMainScreen(newLocation, currentLocation)) {
-    // Сначала нужно закрыть детальный экран
-    return _getParentRoute(currentLocation);
+    if (isComingFromDetail && _isOtherMainScreen(newLocation, currentLocation)) {
+      return _getParentRoute(currentLocation);
+    }
   }
 
   return null;

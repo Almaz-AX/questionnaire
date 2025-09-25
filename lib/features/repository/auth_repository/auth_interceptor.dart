@@ -7,6 +7,7 @@ class AuthInterceptor extends Interceptor {
   final StorageInterface storage;
   final Dio client;
   bool _isRefreshing = false;
+  final List<String> _authPaths = ['auth/login/', 'auth/refresh/'];
 
   AuthInterceptor({
     required this.authRepository,
@@ -32,52 +33,53 @@ class AuthInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-  // final sc = err.response?.statusCode;
-  // final path = err.requestOptions.path;
+   final statusCode = err.response?.statusCode;
+    final path = err.requestOptions.path;
 
-  // // Рефреш только для 401 и не для /auth/login|/auth/refresh
-  // final isAuthPath = path.contains('/auth/login') || path.contains('/auth/refresh');
-
-  // if (sc == 401 && !isAuthPath /* && !_isRefreshing ... */) {
-  //   // refresh flow...
-  //   // после успешного рефреша — повторить исходный запрос
-  //   return; // важно не падать дальше, если сам всё обработал
-  // }
-
-  // // Для 400 и прочих — просто пробрасываем дальше
-  // handler.next(err);
-
-    if (err.response?.statusCode == 401 && !_isRefreshing) {
+    // Проверяем, является ли путь auth-путем
+    if(err.type == DioExceptionType.badResponse && statusCode == 401){
+      final isAuthPath = _authPaths.any((authPath) => path.contains(authPath));
+       if (!isAuthPath && !_isRefreshing) {
       _isRefreshing = true;
 
       try {
-        // Обновляем оба токена
+        // Обновляем токен
         await authRepository.refreshToken();
         _isRefreshing = false;
 
-        // Повторяем оригинальный запрос
+        // Повторяем оригинальный запрос с новым токеном
         final options = err.requestOptions;
         final newAccessToken = await storage.read(key: 'access_token');
-        options.headers['Authorization'] = 'Bearer $newAccessToken';
 
-        final response = await client.request(
-          options.path,
-          data: options.data,
-          queryParameters: options.queryParameters,
-          options: Options(method: options.method, headers: options.headers),
-        );
-        handler.resolve(response);
+        if (newAccessToken != null) {
+          options.headers['Authorization'] = 'Bearer $newAccessToken';
+
+          final response = await client.fetch(options);
+          handler.resolve(response);
+        } else {
+          // Если токен не получен - разлогиниваемся
+          await authRepository.logout();
+          handler.next(err);
+        }
       } catch (e) {
         _isRefreshing = false;
-        // Если не удалось обновить (refresh token истек) - разлогиниваемся
+
+        // Если refresh token истек - разлогиниваемся
         if (e is DioException && e.response?.statusCode == 401) {
           await authRepository.logout();
         }
+
+        // Пробрасываем ошибку дальше
         handler.next(err);
       }
+    }
+
+    // Обрабатываем только 401 ошибки НЕ для auth путей
+
     } else {
+      // Для auth путей или других ошибок - просто пробрасываем
       handler.next(err);
     }
   }
-
+  
 }

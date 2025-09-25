@@ -27,7 +27,8 @@ class MainScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: BlocProvider(
-              create: (context) => container<UserMenuBloc>()..add(UserGetEvent()),
+              create:
+                  (context) => container<UserMenuBloc>()..add(UserGetEvent()),
               child: UserMenu(),
             ),
           ),
@@ -107,14 +108,21 @@ class MainScreen extends StatelessWidget {
       '/main/department-questions',
       '/main/create-questions',
       '/main/all-questions',
-      '/archive',
+      '/archive', 
     ];
     final path = paths[index];
+
     if (kIsWeb && path == '/archive') {
-      await launchUrl(Uri.parse('#/archive'), webOnlyWindowName: '_blank');
-      return;
+      final currentUrl = Uri.base.toString();
+      final baseUrl = currentUrl.replaceAll(RegExp(r'#.*'), '');
+
+      await launchUrl(
+        Uri.parse('$baseUrl#/archive'), // ← Обновляем URL
+        webOnlyWindowName: '_blank',
+      );
+    } else {
+      context.go(path);
     }
-    context.go(path);
   }
 }
 

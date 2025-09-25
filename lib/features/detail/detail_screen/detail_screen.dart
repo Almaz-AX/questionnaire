@@ -5,6 +5,7 @@ import 'package:questionnaire/features/detail/bloc/detail_bloc.dart';
 import 'package:questionnaire/features/detail/detail_screen/widgets/answer_widget.dart';
 import 'package:questionnaire/features/detail/detail_screen/widgets/form_answer.dart';
 import 'package:questionnaire/features/detail/detail_screen/widgets/question_content.dart';
+import 'package:questionnaire/features/repository/questionnaire_repository/questionnaire_repository.dart';
 import 'package:questionnaire/models/user.dart';
 
 import '../../../models/department.dart';
@@ -69,8 +70,7 @@ class _ResponsiveLayout extends StatelessWidget {
                 child: ListView(
                   children: [
                     QuestionContent(question: question),
-                    if (question.answers != null &&
-                        question.answers!.isNotEmpty)
+                    if (question.answers != null && question.answers!.isNotEmpty)
                       AnswerWidget(question.answers!),
                   ],
                 ),
@@ -78,6 +78,7 @@ class _ResponsiveLayout extends StatelessWidget {
 
               // Right column - Answer form (fixed)
               SizedBox(width: 16),
+              if(question.status != QuestionStatus.closed.name)
               Expanded(
                 flex: 4,
                 child: Padding(
@@ -99,6 +100,7 @@ class _ResponsiveLayout extends StatelessWidget {
               if (question.answers != null && question.answers!.isNotEmpty)
                 AnswerWidget(question.answers!),
               //SizedBox(height: 16),
+              if(question.status != QuestionStatus.closed.name)
               FormAnswer(question: question, departments: departments, user: user,),
             ],
           );

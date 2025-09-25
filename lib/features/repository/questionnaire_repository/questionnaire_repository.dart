@@ -37,7 +37,7 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
 
   @override
   Future<int> createQuestion(QuestionCreate params) async {
-    final path = '/question';
+    final path = 'question/';
     final json = params.toJson();
     final responseData =
         (await client.post(path, data: json)).data as Map<String, dynamic>;
@@ -48,7 +48,7 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
   Future<ResponseQuestions> getQuestions({
     QuestionsParams params = const QuestionsParams(),
   }) async {
-    final path = '/question/extended/questions';
+    final path = 'question/extended/questions';
     final responseData =
         (await client.get(path, queryParameters: params.toJson())).data as Map;
     final responseQuestions = ResponseQuestions.fromJson(
@@ -59,14 +59,18 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
 
   @override
   Future<Question> getQuestion(int questionId) async {
-    final path = '/question/extended/$questionId';
-    final responseData = (await client.get(path)).data as Map<String, dynamic>;
+    final path = 'question/extended/$questionId';
+    final response = (await client.get(
+      path,
+      options: Options(followRedirects: false),
+    ));
+    final responseData = response.data as Map<String, dynamic>;
     return Question.fromJson(responseData);
   }
 
   @override
   Future<List<Department>> getDepartments() async {
-    final path = '/department';
+    final path = 'department/';
     final responseData = (await client.get(path)).data as List;
     final departments =
         responseData.map((data) => Department.fromJson(data)).toList();
@@ -75,7 +79,7 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
 
   @override
   Future<List<Tag>> getTags() async {
-    final path = '/tag/tag_list';
+    final path = 'tag/tag_list';
     final responseData = (await client.get(path)).data as List;
     final tags = responseData.map((data) => Tag.fromJson(data)).toList();
     return tags;
@@ -83,7 +87,7 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
 
   @override
   Future<List<Product>> getProducts() async {
-    final path = '/product';
+    final path = 'product/';
     final responseData = (await client.get(path)).data as List;
     final products =
         responseData.map((data) => Product.fromJson(data)).toList();
@@ -92,7 +96,7 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
 
   @override
   Future<int> createAnswer(AnswerCreate params) async {
-    final path = '/answer';
+    final path = 'answer/';
     final json = params.toJson();
     final responseData =
         (await client.post(path, data: json)).data as Map<String, dynamic>;
@@ -101,7 +105,7 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
 
   @override
   Future<DrawingList> getGrawingList(DrawingListParams params) async {
-    final path = '/drawing/list';
+    final path = 'drawing/list';
     final responseData =
         (await client.get(path, queryParameters: params.toJson())).data as Map;
     final drawingList = DrawingList.fromJson(
@@ -111,7 +115,7 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
   }
 
   Future<String> viewDrawing(String path) async {
-    final urlPath = '/drawing/view';
+    final urlPath = 'drawing/view/';
     final responseData = await client.get('$urlPath/$path');
     return responseData.data as String;
   }
@@ -121,7 +125,7 @@ class QuestionnaireRepositoryImpl implements QuestionnaireRepository {
     required int questionId,
     required QuestionStatus status,
   }) async {
-    final path = '/question/?id=$questionId';
+    final path = 'question/?id=$questionId';
     final responseData =
         (await client.put(
               path,
