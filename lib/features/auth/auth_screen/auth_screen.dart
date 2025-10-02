@@ -78,6 +78,7 @@ class _BodyState extends State<_Body> {
                 ),
                 SizedBox(height: 16),
                 TextFormField(
+                  
                   obscureText: true,
                   controller: _passwordController,
                   decoration: InputDecoration(label: Text('Пароль')),
@@ -87,6 +88,8 @@ class _BodyState extends State<_Body> {
                     }
                     return null;
                   },
+                  textInputAction: TextInputAction.go,
+                  onFieldSubmitted: (_) => _onSubmit(),
                 ),
                 SizedBox(height: 24),
                 BlocBuilder<AuthBloc, AuthState>(
@@ -95,17 +98,7 @@ class _BodyState extends State<_Body> {
                       return Center(child: const CircularProgressIndicator());
                     }
                     return ElevatedButton(
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          context.read<AuthBloc>().add(
-                            AuthLoginRequested(
-                              username: _usernameController.text,
-                              password: _passwordController.text,
-                            ),
-                          );
-                        }
-                        //context.replace('/main/department-questions');
-                      },
+                      onPressed: _onSubmit,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         child: Text('Войти'),
@@ -120,4 +113,14 @@ class _BodyState extends State<_Body> {
       ),
     );
   }
+  void _onSubmit() {
+                        if (_formKey.currentState!.validate()) {
+                          context.read<AuthBloc>().add(
+                            AuthLoginRequested(
+                              username: _usernameController.text,
+                              password: _passwordController.text,
+                            ),
+                          );
+                        }
+                      }
 }

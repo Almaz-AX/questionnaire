@@ -67,11 +67,15 @@ class _CreateQuestionScreenState extends State<CreateQuestionScreen> {
         if (state is CreateQuestionSubmitSuccess) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text('Вопрос создан успешно!')));
+          ).showSnackBar(SnackBar(
+            backgroundColor: Colors.green,
+            content: Text('Вопрос создан успешно!')));
         } else if (state is CreateQuestionFailure) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text('Что-то пошло не так(')));
+          ).showSnackBar(SnackBar(
+            backgroundColor: Colors.red,
+            content: Text('Что-то пошло не так(')));
         }
       },
       builder: (context, state) {

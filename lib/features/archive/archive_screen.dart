@@ -21,7 +21,7 @@ class ArchiveScreen extends StatelessWidget {
                 ..add(ArchiveInit()),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Archive', style: TextStyle(color: Colors.white)),
+          title: const Text('Архив', style: TextStyle(color: Colors.white)),
         ),
         body: Row(
           children: const [
@@ -66,7 +66,7 @@ class _TreePaneState extends State<_TreePane> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (s.error != null) {
-                return Center(child: Text('Error: ${s.error}'));
+                return Center(child: Text('Ошибка: ${s.error}'));
               }
 
               return ListView(
@@ -146,7 +146,7 @@ class _DirNode extends StatelessWidget {
                             name: it.name,
                             level: level + 1,
                           )
-                          : _FileTile(file: it, level: level + 1),
+                          : _FileTile(file: it, level: level + 1)
                 ),
             ],
           ),
@@ -170,34 +170,36 @@ class _FileTile extends StatelessWidget {
       builder: (context, state) {
         final isSelected = state.selected?.path == file.path;
         return Container(
+          margin: EdgeInsets.all(1),
           padding: EdgeInsets.only(left: 3.0 + (level * 3.0)),
-          child: InkWell(
-            onTap:
-                file.viewUrl != null
-                    ? () {
-                      print('double tapped');
-                      context.read<ArchiveBloc>().add(
-                        ArchiveSelectFile(file: file),
-                      );
-                    }
-                    : null,
-            onDoubleTap:
-                isPdf && file.viewUrl != null
-                    ? () async {
-                      final api = container<Dio>().options.baseUrl.replaceFirst('/api/v1/', '');
-                      final url = ('$api${file.viewUrl!}');
-
-                      await launchUrl(
-                        Uri.parse(url),
-                        webOnlyWindowName: '_blank',
-                      );
-                    }
-                    : () => print('here'),
-            child: Tooltip(
-              message:
-                  isPdf
-                      ? 'Нажмите дважды чтобы открыть документ в новом окне'
-                      : '',
+          child: Tooltip(
+            key: ValueKey(file.path),
+            waitDuration: Duration(seconds:5),
+                message:
+                    isPdf
+                        ? 'Нажмите дважды чтобы открыть документ в новом окне'
+                        : '',
+            child: InkWell(
+              onTap:
+                  file.viewUrl != null
+                      ? () {
+                        context.read<ArchiveBloc>().add(
+                          ArchiveSelectFile(file: file),
+                        );
+                      }
+                      : null,
+              onDoubleTap:
+                  isPdf && file.viewUrl != null
+                      ? () async {
+                        final api = container<Dio>().options.baseUrl.replaceFirst('/api/v1/', '');
+                        final url = ('$api${file.viewUrl!}');
+            
+                        await launchUrl(
+                          Uri.parse(url),
+                          webOnlyWindowName: '_blank',
+                        );
+                      }
+                      : null,
               child: Container(
                 padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                 child: Row(
@@ -246,10 +248,10 @@ class _ViewerPane extends StatelessWidget {
       builder: (context, s) {
         final f = s.selected;
         if (f == null) {
-          return const Center(child: Text('Select a PDF from the list'));
+          return const Center(child: Text('Выберите файл в меню слева'));
         }
         if ((f.viewUrl ?? '').isEmpty) {
-          return const Center(child: Text('No preview URL'));
+          return const Center(child: Text('Не найдена ссылка на файл'));
         }
         if (!kIsWeb) {
           return const Center(

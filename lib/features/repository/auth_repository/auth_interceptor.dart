@@ -16,7 +16,7 @@ class AuthInterceptor extends Interceptor {
   });
 
   @override
-  Future<void> onRequest(
+  Future<void>  onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {

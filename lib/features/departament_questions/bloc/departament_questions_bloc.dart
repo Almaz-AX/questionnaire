@@ -2,7 +2,6 @@ import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
-import 'package:questionnaire/features/injection_container.dart';
 import 'package:questionnaire/features/repository/auth_repository/auth_repository.dart';
 import 'package:questionnaire/features/repository/questionnaire_repository/questions_params.dart';
 import 'package:questionnaire/features/repository/questionnaire_repository/questionnaire_repository.dart';

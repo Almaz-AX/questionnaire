@@ -13,7 +13,7 @@ final appTheme = ThemeData(
   navigationRailTheme: NavigationRailThemeData(
     backgroundColor: Colors.white,
     selectedLabelTextStyle: TextStyle(fontSize: 16),
-    unselectedLabelTextStyle: TextStyle(fontSize: 14),
+    unselectedLabelTextStyle: TextStyle(fontSize: 16),
   ),
   inputDecorationTheme: InputDecorationTheme(border: OutlineInputBorder()),
   elevatedButtonTheme: ElevatedButtonThemeData(

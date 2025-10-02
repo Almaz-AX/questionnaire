@@ -61,11 +61,15 @@ class _FormAnswerState extends State<FormAnswer> {
         if (state is DetailSumbitAnswerSuccess) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text('Ответ успешно отправлен!')));
+          ).showSnackBar(SnackBar(
+            backgroundColor: Colors.green,
+            content: Text('Ответ успешно отправлен!')));
         } else if (state is DetailSumbitAnswerFailure) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text('Что-то пошло не так(')));
+          ).showSnackBar(SnackBar(
+            backgroundColor: Colors.red,
+            content: Text('Что-то пошло не так(')));
         }
       },
       child: Card(
